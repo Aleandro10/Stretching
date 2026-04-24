@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistemi Muscolari - Pro Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --secondary: #6366f1;
+            --accent: #f43f5e;
+            --bg: #020617;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border: 1px solid rgba(14, 165, 233, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at top center, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+        }
+
+        #three-canvas {
+            width: 100%;
+            height: 450px;
+            cursor: move;
+            border-radius: 1.5rem;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        .reveal { opacity: 0; transform: translateY(30px); }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <!-- Hero Section -->
+    <div class="relative min-h-screen hero-gradient overflow-hidden flex flex-col items-center justify-center px-4">
+        <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-600 rounded-full blur-[120px]"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600 rounded-full blur-[120px]"></div>
+        </div>
+
+        <header class="relative z-10 text-center max-w-3xl">
+            <span class="inline-block px-4 py-1 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-sm font-medium mb-6 uppercase tracking-widest">Analisi Apparato Locomotore</span>
+            <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight leading-tight">
+                IL SISTEMA <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">MUSCOLARE</span>
+            </h1>
+            <p class="text-xl text-slate-400 leading-relaxed mb-8">
+                Un'esplorazione interattiva del motore biologico umano. Basato sui materiali del Prof. Di Franco.
+            </p>
+        </header>
+
+        <div class="absolute bottom-10 animate-bounce">
+            <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-6 py-20">
+        
+        <!-- 3D Visualization Section -->
+        <section class="mb-32 reveal">
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="w-full lg:w-3/5">
+                    <div id="three-container" class="glass-panel p-2 rounded-3xl overflow-hidden shadow-2xl relative">
+                        <div class="absolute top-6 left-6 z-20 pointer-events-none">
+                            <h3 class="text-lg font-bold text-white/90">Visualizzatore Sarcomero 3D</h3>
+                            <p class="text-sm text-blue-400">Struttura della Miofibrilla</p>
+                        </div>
+                        <div id="three-canvas"></div>
+                        <div class="absolute bottom-6 left-6 z-20 flex gap-4">
+                            <div class="flex items-center gap-2 text-xs text-slate-400">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div> Miosina
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-slate-400">
+                                <div class="w-3 h-3 bg-emerald-400 rounded-full"></div> Actina
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full lg:w-2/5 space-y-6">
+                    <h2 class="text-3xl font-bold">1. La <span class="text-blue-400">Contrazione</span></h2>
+                    <p class="text-slate-400 leading-relaxed">
+                        I muscoli sono formati da fibre che contengono filamenti di <span class="text-white font-medium">Actina e Miosina</span>. Quando ricevono il segnale elettrico, questi filamenti scorrono l'uno sull'altro accorciando il muscolo.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-blue-500/5 border border-blue-500/20">
+                        <p class="text-sm italic text-blue-300">
+                            "I 650 muscoli del corpo rappresentano circa il 50% del peso corporeo."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Theory Cards Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-32">
+            <div class="glass-panel rounded-3xl p-8 reveal">
+                <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold mb-4">Metabolismo</h3>
+                <p class="text-slate-400 text-sm mb-6">Come il corpo genera l'energia (ATP) per il lavoro muscolare.</p>
+                <ul class="space-y-3 text-xs">
+                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Anaerobico Alattacido</span> <span class="text-blue-400">Potenza</span></li>
+                    <li class="flex justify-between border-b border-white/5 pb-2"><span>Anaerobico Lattacido</span> <span class="text-red-400">Acido Lattico</span></li>
+                    <li class="flex justify-between"><span>Aerobico</span> <span class="text-emerald-400">Durata</span></li>
+                </ul>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-8 reveal">
+                <div class="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.040 3 3 0 00-3 3c0 6.623 4.57 12.174 10.78 13.065a11.991 11.991 0 001.242 0c6.21-.891 10.78-6.442 10.78-13.065a3 3 0 00-3-3z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold mb-4">Tipologie</h3>
+                <p class="text-slate-400 text-sm mb-6">Tre tipi diversi di tessuto per tre funzioni vitali diverse.</p>
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2 text-sm"><div class="w-1.5 h-1.5 rounded-full bg-blue-500"></div> Striati (Volontari)</div>
+                    <div class="flex items-center gap-2 text-sm"><div class="w-1.5 h-1.5 rounded-full bg-blue-500"></div> Lisci (Involontari)</div>
+                    <div class="flex items-center gap-2 text-sm"><div class="w-1.5 h-1.5 rounded-full bg-blue-500"></div> Cardiaco (Autonomo)</div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-8 reveal">
+                <div class="w-12 h-12 bg-rose-500/10 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold mb-4">Prevenzione</h3>
+                <p class="text-slate-400 text-sm mb-6">Proteggere i tendini e le fibre muscolari da lesioni traumatiche.</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">Crampi</span>
+                    <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">Stiramenti</span>
+                    <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">Tendiniti</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Section -->
+        <section class="reveal">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black mb-4">LA MIA ROUTINE PRATICA</h2>
+                <div class="h-1 w-20 bg-blue-500 mx-auto rounded-full"></div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Step 1 -->
+                <div class="glass-panel p-8 rounded-[2.5rem] flex flex-col md:flex-row gap-8 items-start">
+                    <div class="text-5xl font-black step-number opacity-20">01</div>
+                    <div>
+                        <h4 class="text-2xl font-bold mb-3">Mattina: Risveglio Elastico</h4>
+                        <p class="text-slate-400">Sveglio le miofibrille con lo stiracchiamento naturale. Sfrutto l'<span class="text-white">elasticità</span> per riportare il tono muscolare a livelli ottimali.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="glass-panel p-8 rounded-[2.5rem] flex flex-col md:flex-row gap-8 items-start">
+                    <div class="text-5xl font-black step-number opacity-20">02</div>
+                    <div>
+                        <h4 class="text-2xl font-bold mb-3">Gym: Preparazione Dinamica</h4>
+                        <p class="text-slate-400">10 minuti di Cardio (Resistenza 8) per attivare la via <span class="text-white">Aerobica</span>. Questo riscalda i tendini e impedisce strappi durante gli sforzi intensi.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="glass-panel p-8 rounded-[2.5rem] flex flex-col md:flex-row gap-8 items-start">
+                    <div class="text-5xl font-black step-number opacity-20">03</div>
+                    <div>
+                        <h4 class="text-2xl font-bold mb-3">Core: Sinergia Superman</h4>
+                        <p class="text-slate-400">Utilizzo la schiena (agonisti) mentre distendo la pancia (antagonisti). Un gioco perfetto di <span class="text-white">sinergia muscolare</span> per la postura.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-white/5 py-12 text-center text-slate-500 text-sm">
+        <p>&copy; 2024 - Analisi Sistema Muscolare - Portfolio Educativo</p>
+    </footer>
+
+    <script>
+        // --- ANIMAZIONI GSAP ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            gsap.to(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 85%",
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: "power4.out"
+            });
+        });
+
+        // --- MOTORE 3D (THREE.JS) ---
+        let scene, camera, renderer, miosina, filamentiA = [], filamentiB = [];
+        const container = document.getElementById('three-canvas');
+
+        function init3D() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Luci professionali
+            const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambient);
+
+            const pointLight = new THREE.PointLight(0x38bdf8, 1);
+            pointLight.position.set(5, 5, 5);
+            scene.add(pointLight);
+
+            const pointLight2 = new THREE.PointLight(0x6366f1, 1);
+            pointLight2.position.set(-5, -5, 5);
+            scene.add(pointLight2);
+
+            // Miosina (Filamento Spesso Centrale)
+            const miosinaGroup = new THREE.Group();
+            const miosinaCoreGeo = new THREE.CylinderGeometry(0.4, 0.4, 10, 32);
+            const miosinaMat = new THREE.MeshPhongMaterial({ 
+                color: 0xf43f5e, 
+                shininess: 100,
+                emissive: 0x450a0a
+            });
+            const core = new THREE.Mesh(miosinaCoreGeo, miosinaMat);
+            core.rotation.z = Math.PI / 2;
+            miosinaGroup.add(core);
+
+            // Ponti Trasversali (Teste della miosina)
+            for(let i=0; i<16; i++) {
+                const head = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.2, 8, 8),
+                    new THREE.MeshPhongMaterial({ color: 0xff7e7e })
+                );
+                const xPos = (i - 8) * 0.6;
+                const angle = i * 0.8;
+                head.position.set(xPos, Math.cos(angle) * 0.5, Math.sin(angle) * 0.5);
+                miosinaGroup.add(head);
+            }
+            scene.add(miosinaGroup);
+
+            // Actina (Filamenti Sottili)
+            const actinaMat = new THREE.MeshPhongMaterial({ 
+                color: 0x10b981, 
+                shininess: 80,
+                emissive: 0x064e3b
+            });
+            const actinaGeo = new THREE.CylinderGeometry(0.15, 0.15, 7, 16);
+
+            for(let i=0; i<4; i++) {
+                const fLeft = new THREE.Mesh(actinaGeo, actinaMat);
+                fLeft.rotation.z = Math.PI / 2;
+                const angle = (i / 4) * Math.PI * 2;
+                fLeft.position.set(-6, Math.cos(angle) * 1.2, Math.sin(angle) * 1.2);
+                scene.add(fLeft);
+                filamentiA.push(fLeft);
+
+                const fRight = new THREE.Mesh(actinaGeo, actinaMat);
+                fRight.rotation.z = Math.PI / 2;
+                fRight.position.set(6, Math.cos(angle) * 1.2, Math.sin(angle) * 1.2);
+                scene.add(fRight);
+                filamentiB.push(fRight);
+            }
+
+            camera.position.z = 15;
+            camera.position.y = 2;
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.001;
+            
+            // Ciclo di contrazione
+            const cycle = Math.sin(time * 2);
+            const offset = (cycle + 1) * 1.5;
+
+            filamentiA.forEach(f => f.position.x = -6 + offset);
+            filamentiB.forEach(f => f.position.x = 6 - offset);
+
+            // Rotazione lenta per far vedere il 3D
+            scene.rotation.y += 0.003;
+            scene.rotation.z = Math.sin(time * 0.5) * 0.05;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        init3D();
+    </script>
+</body>
+</html>
